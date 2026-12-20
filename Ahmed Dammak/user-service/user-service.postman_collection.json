@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "user-service (eventbooking)",
+    "description": "Demo requests for user-service on port 8081. Run them in order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "userId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Create user (201)",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('201 Created', () => pm.response.to.have.status(201));",
+          "pm.collectionVariables.set('userId', pm.response.json().id);"
+        ]}
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Ahmed Dammak\",\n  \"email\": \"ahmed@example.com\"\n}" },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "2. Create same email again (409)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('409 Conflict', () => pm.response.to.have.status(409));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Someone Else\",\n  \"email\": \"ahmed@example.com\"\n}" },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "3. Invalid email (400)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('400 Bad Request', () => pm.response.to.have.status(400));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Bad Email\",\n  \"email\": \"not-an-email\"\n}" },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "4. Get unknown id (404)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('404 Not Found', () => pm.response.to.have.status(404));"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/users/999" }
+    },
+    {
+      "name": "Get all users (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/users" }
+    },
+    {
+      "name": "Get user by id (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/users/{{userId}}" }
+    },
+    {
+      "name": "Update user (200)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Ahmed Dammak (updated)\",\n  \"email\": \"ahmed.dammak@example.com\"\n}" },
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "Delete user (204)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/users/{{userId}}" }
+    }
+  ]
+}
