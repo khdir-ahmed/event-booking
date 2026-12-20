@@ -1,0 +1,51 @@
+{
+  "info": {
+    "name": "event-service (Event Booking)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:8083" }],
+  "item": [
+    {
+      "name": "1. Create event (50 seats) -> 201",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/events",
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Jazz Night\",\n  \"date\": \"2027-06-15\",\n  \"location\": \"Tunis\",\n  \"totalSeats\": 50\n}" }
+      }
+    },
+    {
+      "name": "2. Reserve 2 seats -> 200, availableSeats 48",
+      "request": { "method": "PUT", "url": "{{baseUrl}}/api/events/1/reserve?seats=2" }
+    },
+    {
+      "name": "3. Reserve 100 seats -> 409",
+      "request": { "method": "PUT", "url": "{{baseUrl}}/api/events/1/reserve?seats=100" }
+    },
+    {
+      "name": "4. Get unknown event -> 404",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/events/99" }
+    },
+    {
+      "name": "5. Release 2 seats -> 200, availableSeats 50",
+      "request": { "method": "PUT", "url": "{{baseUrl}}/api/events/1/release?seats=2" }
+    },
+    {
+      "name": "List events -> 200",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/events" }
+    },
+    {
+      "name": "Create invalid event -> 400",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/events",
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"\",\n  \"date\": \"2020-01-01\",\n  \"location\": \"Tunis\",\n  \"totalSeats\": 0\n}" }
+      }
+    },
+    {
+      "name": "Reserve 0 seats -> 400",
+      "request": { "method": "PUT", "url": "{{baseUrl}}/api/events/1/reserve?seats=0" }
+    }
+  ]
+}
