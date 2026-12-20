@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "announcement-service (Event Booking)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8082"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create announcement -> 201",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/announcements",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Doors open at 18:00\",\n  \"message\": \"Please arrive 30 minutes early.\",\n  \"author\": \"Youssef\"\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Same title again -> 409",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/announcements",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Doors open at 18:00\",\n  \"message\": \"Please arrive 30 minutes early.\",\n  \"author\": \"Youssef\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Empty message -> 400",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/announcements",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Concert postponed\",\n  \"message\": \"\",\n  \"author\": \"Youssef\"\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Get unknown id -> 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/announcements/99"
+      }
+    },
+    {
+      "name": "5a. Create a second announcement -> 201",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/announcements",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Concert postponed\",\n  \"message\": \"The concert moves to next week.\",\n  \"author\": \"Youssef\"\n}"
+        }
+      }
+    },
+    {
+      "name": "5b. List announcements, newest first -> 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/announcements"
+      }
+    },
+    {
+      "name": "Get announcement 1 -> 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/announcements/1"
+      }
+    },
+    {
+      "name": "Update announcement 1 -> 200",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/announcements/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Doors open at 18:00\",\n  \"message\": \"New: doors open at the north gate.\",\n  \"author\": \"Youssef\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Update with the title of another one -> 409",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/announcements/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Concert postponed\",\n  \"message\": \"Title already taken.\",\n  \"author\": \"Youssef\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Delete announcement 1 -> 204",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/announcements/1"
+      }
+    },
+    {
+      "name": "Delete it again -> 404",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/announcements/1"
+      }
+    }
+  ]
+}
