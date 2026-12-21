@@ -1,0 +1,29 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          # ${NAME:default}: the environment variable from docker-compose.yml wins,
+          # otherwise the localhost default is used (running on your own computer).
+          routes:
+            - id: user-service
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/users/**
+            - id: announcement-service
+              uri: ${ANNOUNCEMENT_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/announcements/**
+            - id: event-service
+              uri: ${EVENT_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/events/**
+            - id: booking-service
+              uri: ${BOOKING_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/bookings/**
