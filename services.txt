@@ -1,0 +1,23 @@
+Event Booking - services and gateway routes
+===========================================
+
+Service               Folder                                  Port   Open outside Docker
+gateway               Mohamed Baati/gateway-service           8080   yes (8080:8080)
+user-service          Ahmed Dammak/user-service               8081   no
+announcement-service  Youssef Ayadi/announcement-service      8082   no
+event-service         Ahmed Khdir/event-service               8083   no
+booking-service       Mohamed Aziz Krid/booking-service       8084   no
+
+Gateway routes (Mohamed Baati/gateway-service/src/main/resources/application.yml)
+Route id              Path                    Variable                   Value in Docker
+user-service          /api/users/**           USER_SERVICE_URL           http://user-service:8081
+announcement-service  /api/announcements/**   ANNOUNCEMENT_SERVICE_URL   http://announcement-service:8082
+event-service         /api/events/**          EVENT_SERVICE_URL          http://event-service:8083
+booking-service       /api/bookings/**        BOOKING_SERVICE_URL        http://booking-service:8084
+
+Outside Docker each default is http://localhost:<port of the service>.
+
+Calls between services
+booking-service -> user-service   GET /api/users/{id}                 (USER_SERVICE_URL)
+booking-service -> event-service  PUT /api/events/{id}/reserve?seats=n (EVENT_SERVICE_URL)
+booking-service -> event-service  PUT /api/events/{id}/release?seats=n (EVENT_SERVICE_URL)

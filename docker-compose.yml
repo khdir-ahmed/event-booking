@@ -1,0 +1,36 @@
+# One command starts the whole application: docker compose up --build
+# Only the gateway has a ports line, so clients can reach the services only through port 8080.
+services:
+  user-service:
+    build: "./Ahmed Dammak/user-service"
+
+  announcement-service:
+    build: "./Youssef Ayadi/announcement-service"
+
+  event-service:
+    build: "./Ahmed Khdir/event-service"
+
+  booking-service:
+    build: "./Mohamed Aziz Krid/booking-service"
+    environment:
+      # Inside Docker, a service is reached by its service name, never by localhost
+      USER_SERVICE_URL: http://user-service:8081
+      EVENT_SERVICE_URL: http://event-service:8083
+    depends_on:
+      - user-service
+      - event-service
+
+  gateway:
+    build: "./Mohamed Baati/gateway-service"
+    ports:
+      - "8080:8080"
+    environment:
+      USER_SERVICE_URL: http://user-service:8081
+      ANNOUNCEMENT_SERVICE_URL: http://announcement-service:8082
+      EVENT_SERVICE_URL: http://event-service:8083
+      BOOKING_SERVICE_URL: http://booking-service:8084
+    depends_on:
+      - user-service
+      - announcement-service
+      - event-service
+      - booking-service
